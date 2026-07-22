@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Tap Target</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #0f172a, #1e293b);
+      color: white;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+
+    .info {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      flex: 1;
+      min-width: 110px;
+      background: rgba(255,255,255,0.08);
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: bold;
+    }
+
+    #startBtn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      background: #22c55e;
+      color: white;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    #startBtn:active {
+      transform: scale(0.98);
+    }
+
+    #gameArea {
+      position: relative;
+      width: 100%;
+      height: 500px;
+      background: #e2e8f0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 4px solid rgba(255,255,255,0.2);
+    }
+
+    #target {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: none;
+      background: #ef4444;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+      display: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    #target:active {
+      transform: scale(0.95);
+    }
+
+    #message {
+      margin-top: 12px;
+      font-size: 16px;
+      min-height: 24px;
+    }
+
+    .small {
+      opacity: 0.85;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Tap Target</h1>
+
+    <div class="info">
+      <div class="card">Skor: <span id="score">0</span></div>
+      <div class="card">Waktu: <span id="time">30</span>s</div>
+      <div class="card">Rekor: <span id="highScore">0</span></div>
+    </div>
+
+    <button id="startBtn">Mulai Game</button>
+
+    <div id="gameArea">
+      <button id="target" aria-label="target"></button>
+    </div>
+
+    <div id="message">Tekan "Mulai Game" untuk bermain.</div>
+    <div class="small">Cocok dimainkan di Chrome Android.</div>
+  </div>
+
+  <script>
+    const startBtn = document.getElementById("startBtn");
+    const target = document.getElementById("target");
+    const gameArea = document.getElementById("gameArea");
+    const scoreEl = document.getElementById("score");
+    const timeEl = document.getElementById("time");
+    const highScoreEl = document.getElementById("highScore");
+    const messageEl = document.getElementById("message");
+
+    let score = 0;
+    let timeLeft = 30;
+    let gameRunning = false;
+    let timer = null;
+    let highScore = Number(localStorage.getItem("tapTargetHighScore")) || 0;
+
+    highScoreEl.textContent = highScore;
+
+    function updateUI() {
+      scoreEl.textContent = score;
+      timeEl.textContent = timeLeft;
+      highScoreEl.textContent = highScore;
+    }
+
+    function moveTarget() {
+      const targetSize = 72;
+      const maxX = gameArea.clientWidth - targetSize;
+      const maxY = gameArea.clientHeight - targetSize;
+
+      const x = Math.floor(Math.random() * Math.max(1, maxX));
+      const y = Math.floor(Math.random() * Math.max(1, maxY));
+
+      target.style.left = x + "px";
+      target.style.top = y + "px";
+    }
+
+    function endGame() {
+      gameRunning = false;
+      clearInterval(timer);
+      target.style.display = "none";
+      startBtn.textContent = "Main Lagi";
+      messageEl.textContent = "Waktu habis! Skor akhir kamu: " + score;
+    }
+
+    function startGame() {
+      score = 0;
+      timeLeft = 30;
+      gameRunning = true;
+      updateUI();
+
+      startBtn.textContent = "Game Berjalan...";
+      messageEl.textContent = "Cepat tap lingkaran merah!";
+      target.style.display = "block";
+      moveTarget();
+
+      clearInterval(timer);
+      timer = setInterval(() => {
+        timeLeft--;
+        updateUI();
+
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    startBtn.addEventListener("click", () => {
+      if (!gameRunning) {
+        startGame();
+      }
+    });
+
+    target.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (!gameRunning) return;
+
+      score++;
+
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem("tapTargetHighScore", highScore);
+      }
+
+      updateUI();
+      moveTarget();
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
